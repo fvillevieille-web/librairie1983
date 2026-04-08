@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LIBRAIRIE1983</title>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700;900&family=Anton&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --red: #E8392A;
+      --dim: #555;
+      --mid: #333;
+      --player-bg: #0a0a0a;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Anton', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 1rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid #111;
+    }
+
+    .logo {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .logo:hover { opacity: 0.7; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-btn {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #000;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: var(--red);
+      border: none;
+      padding: 0.4rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: opacity 0.15s;
+    }
+    .nav-btn:hover { opacity: 0.85; }
+    .nav-btn.active { opacity: 0.85; }
+
+    @media (min-width: 701px) {
+      .nav-btn {
+        font-size: 0.84rem;
+        padding: 0.48rem 1.08rem;
+      }
+    }
+
+    .nav-btn-cursor {
+      animation: blink-cursor 1s step-end infinite;
+    }
+    @keyframes blink-cursor {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── PAGES ── */
+    .page {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      scrollbar-width: none;
+    }
+    .page::-webkit-scrollbar { display: none; }
+    .page.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── SEARCH PAGE ── */
+    #page-search {
+      display: block;
+      padding: 0;
+    }
+
+    .search-wrap {
+      position: fixed;
+      top: 5.5rem;
+      left: 0; right: 0;
+      z-index: 100;
+      background: var(--bg);
+      padding: 1.5rem 4rem 1rem;
+      border-bottom: 1px solid #111;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .search-input-inner {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .suggestions {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-width: 700px;
+    }
+
+    #results-container {
+      padding: 0 4rem;
+      margin-top: 26rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--dim);
+      color: var(--fg);
+      font-family: 'Anton', sans-serif;
+      font-size: 4rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.5rem 2.5rem 0.5rem 0;
+      outline: none;
+      transition: border-color 0.3s;
+      caret-color: var(--red);
+      line-height: 1;
+      caret-shape: block;
+    }
+
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 2.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 0.2rem;
+      transition: opacity 0.15s;
+    }
+    .search-clear:hover { opacity: 0.7; }
+    .search-clear.visible { display: block; }
+
+    .search-input-row {
+      position: relative;
+      width: 100%;
+      border-bottom: 2px solid var(--dim);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      padding-right: 2rem;
+      transition: border-color 0.3s;
+      min-height: 4.5rem;
+    }
+    .search-input-row:focus-within { border-bottom-color: var(--red); }
+
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-family: 'Anton', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.3rem 0;
+      outline: none;
+      caret-color: var(--red);
+      line-height: 1;
+    }
+
+    .tag-pill {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--dim);
+      border: 1px solid #222;
+      padding: 0.3rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tag-pill:hover { color: var(--red); border-color: var(--red); }
+
+    /* Tags actifs intégrés dans la barre */
+    #active-tags { display: contents; }
+
+    .active-tag {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.1rem 0.6rem;
+      white-space: nowrap;
+      transition: font-size 0.2s, padding 0.2s;
+    }
+    .active-tag-remove {
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: bold;
+      line-height: 1;
+      color: rgba(0,0,0,0.5);
+      transition: color 0.15s;
+    }
+    .active-tag-remove:hover { color: #000; }
+
+    .tag-pill-inline {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      cursor: pointer;
+      transition: color 0.15s;
+      display: inline;
+    }
+    .tag-pill-inline::after { content: '  ·  '; color: #333; }
+    .tag-pill-inline:last-child::after { content: ''; }
+    .tag-pill-inline:hover { color: var(--red); }
+
+    .results {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 700px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .results.visible { opacity: 1; }
+
+    .results-count {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #111;
+    }
+
+    .no-results { display: none; margin-top: 2rem; max-width: 700px; }
+    .no-results.visible { display: block; }
+    .no-results p {
+      font-family: 'Anton', sans-serif;
+      font-size: 2rem;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* ── CATALOGUE PAGE ── */
+    #page-catalogue {
+      padding: 8rem 3rem 10rem;
+    }
+
+    .cat-title {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--fg);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    /* Album grid */
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    .album-card {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .album-card:hover { transform: scale(1.02); }
+
+    .album-cover {
+      width: 100%;
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+
+    .album-cover canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .album-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 0.6rem;
+    }
+
+    .album-card-count {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .album-card-play {
+      width: 24px; height: 24px;
+      border: 1px solid var(--dim);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      padding-left: 2px;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .album-card-play:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── ALBUM PAGE ── */
+    #page-album {
+      padding: 8rem 3rem 10rem;
+    }
+
+    .album-back {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+      cursor: pointer;
+      background: none;
+      border: none;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: color 0.15s;
+    }
+    .album-back:hover { color: var(--fg); }
+
+    .album-page-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .album-page-cover {
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .album-page-cover canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .album-page-info {}
+
+    .album-page-label {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .album-page-name {
+      font-family: 'Big Shoulders Display', sans-serif;
+      font-size: 4rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      color: var(--red);
+      line-height: 1;
+    }
+
+    .album-page-count {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    #albumTrackList { margin-top: 1rem; }
+
+    /* ── TRACKS ── */
+    .track {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid #111;
+      cursor: pointer;
+      transition: padding 0.15s;
+      gap: 1.5rem;
+    }
+    .track:hover { padding-left: 0.8rem; }
+    .track.active { padding-left: 0.8rem; }
+    .track-info { min-width: 0; }
+
+    .track-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.25rem;
+      line-height: 1;
+    }
+    .track.active .track-name { color: var(--red); }
+
+    .track-tags {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .btn-play {
+      width: 34px; height: 34px;
+      border: 1px solid var(--dim);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-size: 0.6rem;
+      padding-left: 2px;
+    }
+    .btn-play:hover { border-color: var(--red); color: var(--red); }
+    .track.active .btn-play { border-color: var(--red); background: var(--red); color: #fff; }
+
+    .btn-dl {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--dim);
+      text-transform: uppercase;
+      cursor: pointer;
+      background: none;
+      border: 1px solid #222;
+      padding: 0.3rem 0.6rem;
+      transition: all 0.15s;
+    }
+    .btn-dl:hover { color: var(--red); border-color: var(--red); }
+
+    /* ── PLAYER BAR ── */
+    #player-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--player-bg);
+      border-top: 1px solid #1a1a1a;
+      padding: 1rem 3rem;
+      display: none;
+      align-items: center;
+      gap: 2rem;
+      z-index: 300;
+    }
+    #player-bar.visible { display: flex; }
+
+    .player-info { flex: 1; min-width: 0; }
+
+    .player-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--red);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-album {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--dim);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: color 0.15s;
+      padding: 0.3rem;
+    }
+    .ctrl-btn:hover { color: var(--fg); }
+
+    .ctrl-play {
+      width: 38px; height: 38px;
+      border: 1px solid var(--red);
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      transition: all 0.15s;
+      padding-left: 2px;
+    }
+    .ctrl-play:hover { background: transparent; color: var(--red); }
+
+    .progress-wrap {
+      flex: 2;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 3px;
+      background: #222;
+      cursor: pointer;
+      position: relative;
+      padding: 10px 0;
+      margin: -10px 0;
+      box-sizing: content-box;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: #222;
+      position: relative;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--red);
+      width: 0%;
+      pointer-events: none;
+      position: relative;
+      transition: width 0.1s linear;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      right: -5px; top: -4px;
+      width: 11px; height: 11px;
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 0 4px rgba(232,57,42,0.6);
+    }
+
+    .time {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .dl-wav-player {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--dim);
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid #222;
+      padding: 0.35rem 0.8rem;
+      transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dl-wav-player:hover { color: var(--red); border-color: var(--red); }
+
+    audio { display: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 700px) {
+      header { padding: 0.8rem 1.5rem; }
+      .logo { font-size: 2.2rem; }
+      .search-input { font-size: 2rem; }
+      .search-wrap { padding: 1rem 1.5rem 0.8rem; top: 4rem; }
+      #results-container { padding: 0 1.5rem; margin-top: 28rem; }
+      #player-bar { padding: 0.8rem 1.5rem; gap: 0.8rem; }
+      .progress-wrap { display: none; }
+      .dl-wav-player { display: none; }
+      #page-catalogue {
+        padding: 7rem 0.8rem 8rem;
+        overflow-x: hidden;
+      }
+      .cat-title { font-size: 2rem; margin-bottom: 1.2rem; }
+      .albums-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+        width: 100%;
+      }
+      .album-card { width: 100%; }
+      .album-cover {
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+      }
+      .album-cover canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .album-card-meta { margin-top: 0.3rem; }
+      .album-card-count { font-size: 0.55rem; }
+      #page-album { padding: 7rem 1rem 8rem; }
+      .album-page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .album-page-cover { width: 90px; height: 90px; }
+      .album-page-name { font-size: 2rem; }
+      .track-name { font-size: 1rem; }
+    }
+    /* ── PASSWORD ── */
+    #pw-screen {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    #pw-screen.hidden { display: none; }
+    #pw-box {
+      border: 2px solid var(--red);
+      padding: 2.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      width: 320px;
+    }
+    #pw-label {
+      font-family: 'Anton', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+    #pw-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--red);
+      color: var(--fg);
+      font-family: 'Anton', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.4em;
+      text-align: center;
+      width: 100%;
+      outline: none;
+      caret-color: var(--red);
+      padding: 0.3rem 0;
+    }
+    #pw-error {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    #pw-error.visible { opacity: 1; }
+
+  </style>
+</head>
+<body>
+
+<!-- ÉCRAN MOT DE PASSE -->
+<div id="pw-screen">
+  <div id="pw-box">
+    <div id="pw-label">Password</div>
+    <input id="pw-input" type="password" maxlength="20" autocomplete="off" autofocus/>
+    <div id="pw-error">incorrect</div>
+  </div>
+</div>
+
+<header>
+  <div class="logo" onclick="showPage('search')">LIBRAIRIE1983</div>
+  <div class="header-right">
+    <button class="nav-btn" id="navCatalogue" onclick="showPage('catalogue')">CATALOGUE <svg class="nav-btn-cursor" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:11px;height:13px;display:inline-block;vertical-align:middle;"><path d="M0 0L0 11L3 8.5L5.5 13.5L7 12.8L4.5 7.8L8.5 7.8L0 0Z" fill="#000"/></svg></button>
+  </div>
+</header>
+
+<!-- PAGE RECHERCHE -->
+<div class="page active" id="page-search">
+  <div class="search-wrap">
+    <div class="search-input-row">
+      <div id="active-tags"></div>
+      <input
+        class="search-input"
+        id="searchInput"
+        type="text"
+        placeholder="ÉPIQUE, CALME, TRAILER…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">×</button>
+    </div>
+    <p id="loadingMsg" style="font-family:'Anton',sans-serif;font-size:0.7rem;letter-spacing:0.2em;color:#333;text-transform:uppercase;margin-top:1rem;">chargement de la librairie…</p>
+    <div class="suggestions" id="suggestions">
+      <span class="tag-pill" onclick="doSearch('heureux')">heureux</span>
+      <span class="tag-pill" onclick="doSearch('émotionnel')">émotionnel</span>
+      <span class="tag-pill" onclick="doSearch('suspense')">suspense</span>
+      <span class="tag-pill" onclick="doSearch('énergique')">énergique</span>
+      <span class="tag-pill" onclick="doSearch('romantique')">romantique</span>
+      <span class="tag-pill" onclick="doSearch('calme')">calme</span>
+      <span class="tag-pill" onclick="doSearch('drôle')">drôle</span>
+      <span class="tag-pill" onclick="doSearch('épique')">épique</span>
+      <span class="tag-pill" onclick="doSearch('tech')">tech</span>
+      <span class="tag-pill" onclick="doSearch('world')">world</span>
+      <span class="tag-pill" onclick="doSearch('trailer')">trailer</span>
+      <span class="tag-pill" onclick="doSearch('pop')">pop</span>
+      <span class="tag-pill" onclick="doSearch('piano')">piano</span>
+      <span class="tag-pill" onclick="doSearch('orchestre')">orchestre</span>
+      <span class="tag-pill" onclick="doSearch('guitare')">guitare</span>
+      <span class="tag-pill" onclick="doSearch('cordes')">cordes</span>
+      <span class="tag-pill" onclick="doSearch('voix')">voix</span>
+      <span class="tag-pill" onclick="doSearch('mélancolique')">mélancolique</span>
+      <span class="tag-pill" onclick="doSearch('cinématique')">cinématique</span>
+      <span class="tag-pill" onclick="doSearch('électronique')">électronique</span>
+    </div>
+  </div>
+  <div id="results-container">
+    <div class="results" id="results">
+      <div class="results-count" id="resultsCount"></div>
+      <div id="trackList"></div>
+    </div>
+    <div class="no-results" id="noResults">
+      <p>aucun titre — <span id="noResultsQuery"></span></p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CATALOGUE -->
+<div class="page" id="page-catalogue">
+  <div class="cat-title">Catalogue</div>
+  <div class="albums-grid" id="albumsGrid"></div>
+</div>
+
+<!-- PAGE ALBUM -->
+<div class="page" id="page-album">
+  <button class="album-back" onclick="showPage('catalogue')">← retour</button>
+  <div class="album-page-header">
+    <div class="album-page-cover" id="albumPageCover"></div>
+    <div class="album-page-info">
+      <div class="album-page-label">Album</div>
+      <div class="album-page-name" id="albumPageName"></div>
+      <div class="album-page-count" id="albumPageCount"></div>
+    </div>
+  </div>
+  <div id="albumTrackList"></div>
+</div>
+
+<!-- PLAYER -->
+<div id="player-bar">
+  <div class="player-info">
+    <div class="player-title" id="playerTitle">—</div>
+    <div class="player-album" id="playerAlbum"></div>
+  </div>
+  <div class="player-controls">
+    <button class="ctrl-btn" onclick="prevTrack()">&#9664;&#9664;</button>
+    <button class="ctrl-play" id="playPauseBtn" onclick="togglePlay()">&#9654;</button>
+    <button class="ctrl-btn" onclick="nextTrack()">&#9654;&#9654;</button>
+  </div>
+  <div class="progress-wrap">
+    <span class="time" id="currentTime">0:00</span>
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <span class="time" id="totalTime">0:00</span>
+  </div>
+  <a class="dl-wav-player" id="dlWavBtn" href="#" target="_blank">&#8595; WAV</a>
+</div>
+
+<audio id="audioPlayer" preload="none"></audio>
+
+<script>
+// ============================================================
+// GOOGLE SHEETS — ID du Sheet
+// ============================================================
+const SHEET_ID = '1hXB1CRimDDE_2yDuuYdXUIFArSVxf7V5rfQJr5m1LWw';
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Librairie`;
+
+let LIBRARY = [];
+
+// Charger les données depuis Google Sheets au démarrage
+async function loadLibrary() {
+  try {
+    const res  = await fetch(SHEET_URL);
+    const text = await res.text();
+    const rows = parseCSV(text);
+
+    LIBRARY = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row[0]) continue;
+      const albumsRaw = row[7] || '';
+      const albums = albumsRaw ? albumsRaw.split(',').map(a => a.trim()).filter(Boolean).map(a => normalizeAlbum(a)) : [detectAlbum(row[1])];
+      const priority = parseInt(row[8]) || 2; // Colonne I — 1=top, 2=normal, 3=secondaire
+      LIBRARY.push({
+        title:    row[0] || '',
+        tags:     row[1] || '',
+        mp3:      'https://pub-cd7c6234122742f787567293f73fb2f1.r2.dev/' + (row[2] || ''),
+        wav_id:   row[3] || '',
+        montage:  row[4] || '',
+        album:    albums[0] || '',
+        albums:   albums,
+        priority: priority,
+      });
+    }
+    // Trier par priorité (1 → 2 → 3)
+    LIBRARY.sort((a, b) => a.priority - b.priority);
+    console.log(`✅ ${LIBRARY.length} titres chargés depuis Google Sheets`);
+    document.getElementById('loadingMsg').style.display = 'none';
+  } catch (err) {
+    console.error('Erreur chargement Sheet :', err);
+    document.getElementById('loadingMsg').textContent = 'Erreur de chargement — réessaie dans quelques secondes.';
+  }
+}
+
+// Parser CSV simple
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split('\n');
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+// Détecter l'album d'un titre à partir de ses tags
+// Normalise un nom d'album depuis le Sheet (casse, espaces)
+const ALBUM_NORMALIZE = {
+  'all':'All','pop':'Pop','orchestra':'Orchestra','trailer':'Trailer',
+  'tv':'TV','suspense':'Suspense','epic':'Epic','émotionnel':'Émotionnel',
+  'emotionnel':'Émotionnel','electronique':'Électronique','électronique':'Électronique',
+  'happy':'Happy','calme':'Calme','world':'World','romantique':'Romantique',
+  'fun':'Fun','énergie':'Énergie','energie':'Énergie','shorts':'Shorts',
+};
+function normalizeAlbum(name) {
+  const key = name.trim().toLowerCase();
+  return ALBUM_NORMALIZE[key] || name.trim();
+}
+
+function detectAlbum(tags) {
+  const t = tags.toLowerCase();
+  if (t.includes('trailer'))                                                      return 'Trailer';
+  if (t.includes('epic') || t.includes('épique') || t.includes('heroic'))        return 'Epic';
+  if (t.includes('suspense') || t.includes('thriller') || t.includes('horror'))  return 'Suspense';
+  if (t.includes('orchestra') || t.includes('orchestre') || t.includes('strings ensemble')) return 'Orchestra';
+  if (t.includes('electronic') || t.includes('electro') || t.includes('électronique')) return 'Électronique';
+  if (t.includes('world') || t.includes('ethnic') || t.includes('ethnique'))     return 'World';
+  if (t.includes('romantic') || t.includes('romantique') || t.includes('sensuel')) return 'Romantique';
+  if (t.includes('funny') || t.includes('fun') || t.includes('humori'))          return 'Fun';
+  if (t.includes('happy') || t.includes('heureux') || t.includes('positive') || t.includes('joyeux')) return 'Happy';
+  if (t.includes('calm') || t.includes('calme') || t.includes('ambient') || t.includes('planant')) return 'Calme';
+  if (t.includes('emotional') || t.includes('émouvant') || t.includes('nostalgic')) return 'Émotionnel';
+  if (t.includes('energetic') || t.includes('énergie') || t.includes('percutant')) return 'Énergie';
+  if (t.includes('tv') || t.includes('série') || t.includes('generique'))        return 'TV';
+  if (t.includes('pop'))                                                           return 'Pop';
+  return 'Pop';
+}
+
+// ── MOT DE PASSE ──
+(function() {
+  const PW = '2026';
+  const screen = document.getElementById('pw-screen');
+  const input  = document.getElementById('pw-input');
+  const error  = document.getElementById('pw-error');
+
+  // Déjà authentifié dans cette session ?
+  if (sessionStorage.getItem('auth') === '1') {
+    screen.classList.add('hidden');
+    return;
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (input.value === PW) {
+        sessionStorage.setItem('auth', '1');
+        screen.classList.add('hidden');
+        input.value = '';
+      } else {
+        error.classList.add('visible');
+        input.value = '';
+        setTimeout(() => error.classList.remove('visible'), 1500);
+      }
+    }
+  });
+})();
+
+// Ajuster le margin dynamiquement
+window.addEventListener('load', adjustResultsMargin);
+window.addEventListener('resize', adjustResultsMargin);
+
+// Lancer le chargement
+loadLibrary();
+
+
+
+const ALBUMS = [
+  { name: "All",          colors: ["#111111","#ffffff"],  pattern: "dots"    },
+  { name: "Pop",          colors: ["#1a1a2e","#e94560"],  pattern: "circles" },
+  { name: "Orchestra",    colors: ["#0f2027","#c9a84c"],  pattern: "lines"   },
+  { name: "Trailer",      colors: ["#1c0a00","#e8392a"],  pattern: "grid"    },
+  { name: "TV",           colors: ["#0a0a0a","#00d4ff"],  pattern: "dots"    },
+  { name: "Suspense",     colors: ["#0d0d0d","#7c3aed"],  pattern: "waves"   },
+  { name: "Epic",         colors: ["#0a1628","#f59e0b"],  pattern: "rays"    },
+  { name: "Émotionnel",   colors: ["#0d0a14","#c084fc"],  pattern: "waves"   },
+  { name: "Électronique", colors: ["#001a1a","#00ffcc"],  pattern: "grid"    },
+  { name: "Happy",        colors: ["#1a1400","#fbbf24"],  pattern: "circles" },
+  { name: "Calme",        colors: ["#080f1a","#60a5fa"],  pattern: "lines"   },
+  { name: "World",        colors: ["#0f0a00","#fb923c"],  pattern: "rays"    },
+  { name: "Romantique",   colors: ["#1a0a0f","#f472b6"],  pattern: "dots"    },
+  { name: "Fun",          colors: ["#0a1a00","#a3e635"],  pattern: "circles" },
+  { name: "Énergie",      colors: ["#1a0500","#ff4500"],  pattern: "rays"    },
+  { name: "Shorts",       colors: ["#0a0a1a","#e8392a"],  pattern: "phone"   },
+];
+
+// ============================================================
+// DRAW ALBUM COVERS — Style Bauhaus rétro, palettes riches, grain vintage HD
+// ============================================================
+function drawCover(canvas, album, displaySize = 300) {
+  const dpr = window.devicePixelRatio || 2;
+  const S   = displaySize * dpr;
+  canvas.width  = S;
+  canvas.height = S;
+  canvas.style.width  = displaySize + 'px';
+  canvas.style.height = displaySize + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const s = displaySize;
+
+  // Palettes — couleurs riches, beige/crème pour les formes
+  const palettes = {
+    'Pop':          { bg1:'#1a1a2e', bg2:'#0d0d1a', accent:'#e94560', shape:'#e8d5b0' },
+    'Orchestra':    { bg1:'#0f2027', bg2:'#060e12', accent:'#c9a84c', shape:'#e8d5b0' },
+    'Trailer':      { bg1:'#0a2820', bg2:'#041008', accent:'#e8392a', shape:'#e8d5b0' },
+    'TV':           { bg1:'#062018', bg2:'#030f0c', accent:'#00c8a0', shape:'#d4c89a' },
+    'Suspense':     { bg1:'#1a0508', bg2:'#0d0205', accent:'#c84020', shape:'#e8d5b0' },
+    'Epic':         { bg1:'#080e1a', bg2:'#020408', accent:'#f09020', shape:'#e8d5b0' },
+    'Émotionnel':   { bg1:'#0d0a1e', bg2:'#060410', accent:'#8070c0', shape:'#c8c0e0' },
+    'Électronique': { bg1:'#04100e', bg2:'#020808', accent:'#c05030', shape:'#d4b89a' },
+    'Heureux':      { bg1:'#0c1a06', bg2:'#060a02', accent:'#a8c830', shape:'#e8d5b0' },
+    'Calme':        { bg1:'#060a18', bg2:'#030510', accent:'#5878b0', shape:'#b0c0d8' },
+    'World':        { bg1:'#100c04', bg2:'#060400', accent:'#c87820', shape:'#e8d5b0' },
+    'Romantique':   { bg1:'#180810', bg2:'#0a0408', accent:'#d04878', shape:'#e8c0d0' },
+    'Drôle':        { bg1:'#0c1404', bg2:'#060a02', accent:'#90c820', shape:'#e8d5b0' },
+    'Fun':          { bg1:'#0c1404', bg2:'#060a02', accent:'#90c820', shape:'#e8d5b0' },
+    'Énergie':      { bg1:'#1c0804', bg2:'#0a0402', accent:'#e84010', shape:'#e8d5b0' },
+    'Shorts':       { bg1:'#08080f', bg2:'#04040a', accent:'#e8392a', shape:'#e8d5b0' },
+  };
+
+  const p = palettes[album.name] || { bg1:'#0a0a0a', bg2:'#050505', accent:'#888', shape:'#e8d5b0' };
+
+  // Fond dégradé
+  const bg = ctx.createLinearGradient(0, 0, 0, s);
+  bg.addColorStop(0, p.bg1);
+  bg.addColorStop(1, p.bg2);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, s, s);
+
+  // Compositions individuelles
+  const covers = {
+
+    'All': (ctx, s, p) => {
+      // Fond noir + grille de points blancs — représente tous les titres
+      ctx.fillStyle = '#000'; ctx.fillRect(0,0,s,s);
+      const cols = 10, rows = 10;
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < rows; y++) {
+          const px = s*(0.08 + x*(0.84/cols));
+          const py = s*(0.08 + y*(0.84/rows));
+          const r  = s * 0.018;
+          const alpha = 0.3 + Math.random()*0.7;
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      // Ligne blanche diagonale
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.lineWidth = s*0.004;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(s*(-0.2+i*0.25), 0);
+        ctx.lineTo(s*(0.3+i*0.25), s);
+        ctx.stroke();
+      }
+    },
+
+    'Pop': (ctx, s, p) => {
+      // Soleil coin haut gauche + lignes horizontales + points (réf poster 1)
+      for(let i=0;i<32;i++){
+        const y = s*0.42 + i*(s*0.019);
+        ctx.strokeStyle = `rgba(${hexRgb(p.shape)},${0.15+i*0.005})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(s*0.04,y); ctx.lineTo(s*0.96,y); ctx.stroke();
+      }
+      ctx.fillStyle = p.accent;
+      ctx.beginPath(); ctx.arc(s*0.16, s*0.16, s*0.3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.bg1;
+      ctx.fillRect(0, 0, s*0.16, s*0.5);
+      ctx.fillRect(0, 0, s*0.5, s*0.16);
+      [0.22,0.38,0.54,0.70,0.86].forEach((px,i) => {
+        ctx.fillStyle = p.shape;
+        ctx.beginPath(); ctx.arc(s*px, s*(0.44+i*0.036), s*0.015, 0, Math.PI*2); ctx.fill();
+      });
+    },
+
+    'Orchestra': (ctx, s, p) => {
+      // Orbites courbes + planètes (réf poster 2)
+      for(let i=0;i<7;i++){
+        ctx.strokeStyle = `rgba(${hexRgb(p.accent)},${0.25+i*0.07})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(s*-0.08, s*0.5, s*(0.38+i*0.11), s*(0.07+i*0.045), -0.15, 0, Math.PI*2);
+        ctx.stroke();
+      }
+      [[0.32,0.24,0.026],[0.52,0.16,0.019],[0.68,0.32,0.032],[0.78,0.52,0.023],[0.62,0.68,0.016]].forEach(([px,py,r]) => {
+        const g = ctx.createRadialGradient(s*(px-r),s*(py-r),0,s*px,s*py,s*r);
+        g.addColorStop(0, p.shape); g.addColorStop(1, p.accent);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(s*px,s*py,s*r,0,Math.PI*2); ctx.fill();
+      });
+    },
+
+    'Trailer': (ctx, s, p) => {
+      // Cercles concentriques bicolores teal/rouge + cercle crème (réf poster 3)
+      const cx = s*0.54, cy = s*0.42;
+      for(let i=15;i>=0;i--){
+        ctx.beginPath(); ctx.arc(cx, cy, s*(0.055+i*0.052), 0, Math.PI*2);
+        ctx.fillStyle = i%2===0 ? p.bg1 : p.accent;
+        ctx.fill();
+      }
+      const sg = ctx.createRadialGradient(cx-s*0.04,cy-s*0.04,0,cx,cy,s*0.11);
+      sg.addColorStop(0,p.shape); sg.addColorStop(1,'rgba(200,180,130,0.6)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(cx, cy, s*0.11, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.bg1;
+      ctx.beginPath(); ctx.arc(cx, cy, s*0.042, 0, Math.PI*2); ctx.fill();
+    },
+
+    'TV': (ctx, s, p) => {
+      // Grille perspective + sphère (réf poster 4)
+      const vx = s*0.5, vy = s*0.32;
+      ctx.strokeStyle = `rgba(${hexRgb(p.accent)},0.3)`; ctx.lineWidth = 0.7;
+      for(let i=0;i<=10;i++){
+        const x = s*0.04+i*(s*0.92/10);
+        ctx.beginPath(); ctx.moveTo(vx,vy); ctx.lineTo(x,s*0.94); ctx.stroke();
+      }
+      for(let j=1;j<=7;j++){
+        const t=j/8, y=vy+(s*0.94-vy)*t;
+        const xl=vx-(vx-s*0.04)*t, xr=vx+(s*0.96-vx)*t;
+        ctx.beginPath(); ctx.moveTo(xl,y); ctx.lineTo(xr,y); ctx.stroke();
+      }
+      const sg = ctx.createRadialGradient(s*0.6,s*0.56,0,s*0.62,s*0.58,s*0.15);
+      sg.addColorStop(0,p.shape); sg.addColorStop(0.5,p.accent); sg.addColorStop(1,'rgba(0,0,0,0.5)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(s*0.62,s*0.57,s*0.15,0,Math.PI*2); ctx.fill();
+    },
+
+    'Suspense': (ctx, s, p) => {
+      // Barres horizontales irrégulières glitch
+      const heights = [s*.06, s*.04, s*.08, s*.03, s*.06, s*.05, s*.07, s*.04, s*.06, s*.08, s*.05, s*.03];
+      let y = s*.1;
+      heights.forEach((h, i) => {
+        const alpha = 0.12 + i * 0.045;
+        ctx.fillStyle = `rgba(200,60,30,${alpha})`;
+        ctx.fillRect(i%2===0 ? 0 : s*0.1, y, i%2===0 ? s*0.9 : s, h);
+        y += h + s*0.03;
+      });
+      // Ligne rouge vif centrale
+      ctx.fillStyle = 'rgba(220,40,20,0.85)';
+      ctx.fillRect(0, s*0.47, s, s*0.007);
+      // Ligne fine décalée
+      ctx.fillStyle = `rgba(${hexRgb(p.shape)},0.3)`;
+      ctx.fillRect(0, s*0.5, s*0.6, s*0.003);
+    },
+
+    'Epic': (ctx, s, p) => {
+      // Bandes diagonales + carré central doré
+      for(let i=0; i<6; i++){
+        ctx.fillStyle = `rgba(${hexRgb(p.accent)},${0.04+i*0.015})`;
+        ctx.beginPath();
+        const x = s*(-0.3+i*0.25);
+        ctx.moveTo(x,0); ctx.lineTo(x+s*0.18,0);
+        ctx.lineTo(x+s*0.18+s,s); ctx.lineTo(x+s,s);
+        ctx.closePath(); ctx.fill();
+      }
+      // Carré central doré
+      const cx=s*.5, cy=s*.44, hw=s*.14;
+      ctx.strokeStyle=`rgba(${hexRgb(p.accent)},0.85)`; ctx.lineWidth=1.5;
+      ctx.strokeRect(cx-hw, cy-hw, hw*2, hw*2);
+      ctx.strokeStyle=`rgba(${hexRgb(p.accent)},0.3)`; ctx.lineWidth=0.7;
+      ctx.strokeRect(cx-hw*1.4, cy-hw*1.4, hw*2.8, hw*2.8);
+      // Point lumineux central
+      const g = ctx.createRadialGradient(cx,cy,0,cx,cy,s*.07);
+      g.addColorStop(0,`rgba(255,200,50,0.95)`); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
+    },
+
+    'Émotionnel': (ctx, s, p) => {
+      // Rosace de demi-cercles (réf poster 8)
+      const cx=s*0.5, cy=s*0.45, r=s*0.075;
+      const pos=[[0,0],[1,0],[2,0],[0.5,0.86],[1.5,0.86],[-0.5,0.86],[-1,0],[0,-1],[1,-1],[-0.5,-0.86],[1.5,-0.86]];
+      pos.forEach(([dx,dy]) => {
+        const px=cx+dx*s*0.16, py=cy+dy*s*0.16;
+        ctx.fillStyle = p.bg1;
+        ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = p.shape;
+        ctx.beginPath(); ctx.arc(px,py,r,-Math.PI*0.5,Math.PI*0.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle=`rgba(${hexRgb(p.shape)},0.25)`; ctx.lineWidth=0.7;
+        ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.stroke();
+      });
+    },
+
+    'Électronique': (ctx, s, p) => {
+      // Champ de points dégradé (réf poster 6)
+      const cols=12, rows=12;
+      for(let x=0;x<cols;x++) for(let y=0;y<rows;y++){
+        const px=s*(0.06+x*(0.88/cols)), py=s*(0.06+y*(0.88/rows));
+        const dist=Math.sqrt(Math.pow(x-cols*0.5,2)+Math.pow(y-rows*0.45,2));
+        const maxD=Math.sqrt(Math.pow(cols*0.5,2)+Math.pow(rows*0.5,2));
+        const r=s*0.007+s*0.022*(1-dist/maxD);
+        const alpha=0.25+0.75*(1-dist/maxD);
+        ctx.fillStyle=`rgba(${hexRgb(p.accent)},${alpha})`;
+        ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fill();
+      }
+    },
+
+    'Heureux': (ctx, s, p) => {
+      // Cercles concentriques depuis coin bas gauche + lignes
+      const cx=s*0.12, cy=s*0.88;
+      for(let i=12;i>=0;i--){
+        ctx.beginPath(); ctx.arc(cx,cy,s*(0.09+i*0.07),0,Math.PI*2);
+        ctx.fillStyle = i%2===0 ? p.bg1 : p.accent; ctx.fill();
+      }
+      const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,s*0.13);
+      sg.addColorStop(0,p.shape); sg.addColorStop(1,p.accent);
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,cy,s*0.13,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=`rgba(${hexRgb(p.shape)},0.15)`; ctx.lineWidth=0.7;
+      for(let i=0;i<22;i++){
+        const y=s*0.06+i*(s*0.88/22);
+        ctx.beginPath(); ctx.moveTo(s*0.38,y); ctx.lineTo(s*0.96,y); ctx.stroke();
+      }
+    },
+
+    'Calme': (ctx, s, p) => {
+      // Rangée de demi-cercles / phases de lune (réf poster 9)
+      const bg2 = ctx.createLinearGradient(0,0,s,0);
+      bg2.addColorStop(0,p.bg1); bg2.addColorStop(1,p.bg2);
+      ctx.fillStyle=bg2; ctx.fillRect(0,0,s,s);
+      [0.18,0.34,0.5,0.66,0.82].forEach(px => {
+        const py=s*0.46, r=s*0.1;
+        ctx.fillStyle=p.bg2;
+        ctx.beginPath(); ctx.arc(s*px,py,r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=p.shape;
+        ctx.beginPath(); ctx.arc(s*px,py,r,-Math.PI*0.5,Math.PI*0.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle=`rgba(${hexRgb(p.shape)},0.2)`; ctx.lineWidth=0.7;
+        ctx.beginPath(); ctx.arc(s*px,py,r,0,Math.PI*2); ctx.stroke();
+      });
+    },
+
+    'World': (ctx, s, p) => {
+      // Grand cercle éclipse + cercles concentriques fins (réf poster éclipse)
+      const bg = ctx.createRadialGradient(s*0.5,s*0.5,0,s*0.5,s*0.5,s*0.85);
+      bg.addColorStop(0,'#060c1a'); bg.addColorStop(1,'#020408');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,s,s);
+      // Cercles concentriques fins bleu foncé
+      for(let i=0;i<28;i++){
+        const r = s*(0.08+i*0.034);
+        ctx.beginPath(); ctx.arc(s*0.5, s*0.47, r, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(40,70,120,${0.25+i*0.018})`; ctx.lineWidth = 0.7; ctx.stroke();
+      }
+      // Arc épais dégradé orange→rouge (éclipse)
+      const arcR = s*0.36;
+      for(let t=0;t<200;t++){
+        const angle = -Math.PI*0.85 + t*(Math.PI*1.7/200);
+        const ratio = t/200;
+        const r2 = Math.floor(255);
+        const g2 = Math.floor(160 - ratio*130);
+        const b2 = 0;
+        ctx.strokeStyle = `rgba(${r2},${g2},${b2},0.92)`;
+        ctx.lineWidth = s*0.052;
+        ctx.beginPath();
+        ctx.arc(s*0.5, s*0.47, arcR, angle, angle+0.04);
+        ctx.stroke();
+      }
+      // Disque noir central
+      ctx.fillStyle = '#020408';
+      ctx.beginPath(); ctx.arc(s*0.5, s*0.47, arcR - s*0.03, 0, Math.PI*2); ctx.fill();
+    },
+
+    'Romantique': (ctx, s, p) => {
+      // Grille perspective + sphère rose
+      const vx=s*0.5, vy=s*0.3;
+      ctx.strokeStyle=`rgba(${hexRgb(p.accent)},0.22)`; ctx.lineWidth=0.6;
+      for(let i=0;i<=10;i++){
+        const x=s*0.04+i*(s*0.92/10);
+        ctx.beginPath(); ctx.moveTo(vx,vy); ctx.lineTo(x,s*0.96); ctx.stroke();
+      }
+      for(let j=1;j<=7;j++){
+        const t=j/8, y=vy+(s*0.96-vy)*t;
+        const xl=vx-(vx-s*0.04)*t, xr=vx+(s*0.96-vx)*t;
+        ctx.beginPath(); ctx.moveTo(xl,y); ctx.lineTo(xr,y); ctx.stroke();
+      }
+      const sg=ctx.createRadialGradient(s*0.47,s*0.53,0,s*0.5,s*0.56,s*0.17);
+      sg.addColorStop(0,p.shape); sg.addColorStop(0.5,p.accent); sg.addColorStop(1,'rgba(0,0,0,0.6)');
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(s*0.5,s*0.55,s*0.17,0,Math.PI*2); ctx.fill();
+    },
+
+    'Drôle': (ctx, s, p) => {
+      // Soleil coin haut droit + traits courts épars
+      ctx.fillStyle = p.accent;
+      ctx.beginPath(); ctx.arc(s*0.85, s*0.18, s*0.28, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.bg1;
+      ctx.fillRect(s*0.85, 0, s*0.2, s*0.2);
+      ctx.fillRect(s*0.62, 0, s*0.4, s*0.18);
+      // Traits courts épars
+      ctx.strokeStyle=`rgba(${hexRgb(p.shape)},0.55)`; ctx.lineWidth=1.8; ctx.lineCap='round';
+      [[.15,.35,.08,0],[.35,.42,0,.07],[.55,.38,.08,0],[.22,.55,0,.07],
+       [.65,.5,.07,0],[.42,.62,0,.06],[.75,.65,.08,0],[.12,.7,0,.06],
+       [.48,.75,.08,0],[.28,.72,0,.06]].forEach(([x,y,dx,dy]) => {
+        ctx.beginPath(); ctx.moveTo(s*x, s*y); ctx.lineTo(s*(x+dx), s*(y+dy)); ctx.stroke();
+      });
+    },
+
+    'Fun': (ctx, s, p) => {
+      // Soleil coin haut droit + traits courts épars
+      ctx.fillStyle = p.accent;
+      ctx.beginPath(); ctx.arc(s*0.85, s*0.18, s*0.28, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.bg1;
+      ctx.fillRect(s*0.85, 0, s*0.2, s*0.2);
+      ctx.fillRect(s*0.62, 0, s*0.4, s*0.18);
+      ctx.strokeStyle=`rgba(${hexRgb(p.shape)},0.55)`; ctx.lineWidth=1.8; ctx.lineCap='round';
+      [[.15,.35,.08,0],[.35,.42,0,.07],[.55,.38,.08,0],[.22,.55,0,.07],
+       [.65,.5,.07,0],[.42,.62,0,.06],[.75,.65,.08,0],[.12,.7,0,.06],
+       [.48,.75,.08,0],[.28,.72,0,.06]].forEach(([x,y,dx,dy]) => {
+        ctx.beginPath(); ctx.moveTo(s*x, s*y); ctx.lineTo(s*(x+dx), s*(y+dy)); ctx.stroke();
+      });
+    },
+
+    'Énergie': (ctx, s, p) => {
+      // Colonnes verticales de points, tailles très variables, fond bleu nuit (réf fidèle)
+      const bg = ctx.createLinearGradient(0,0,s*0.3,s);
+      bg.addColorStop(0,'#0c0a1e'); bg.addColorStop(1,'#060410');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,s,s);
+
+      const cols = 14;
+      const colW = s / cols;
+      let n = 1;
+      const rand = () => { n = (n * 1664525 + 1013904223) & 0xffffffff; return Math.abs(n) / 0xffffffff; };
+
+      for(let col=0; col<cols; col++){
+        const baseX = colW * (col + 0.5);
+        const colDensity = 0.6 + rand()*0.8;
+        const colScale   = 0.5 + rand()*1.2;
+        let y = rand() * s * 0.05;
+
+        while(y < s * 0.97){
+          const r = s * (0.006 + rand()*0.038) * colScale;
+          const bright = rand();
+          const R = Math.floor(160 + bright*90);
+          const G = Math.floor(50  + bright*80);
+          const B = Math.floor(10  + bright*20);
+          const alpha = 0.35 + bright*0.65;
+          const x = baseX + (rand()-0.5)*colW*0.5;
+          ctx.fillStyle = `rgba(${R},${G},${B},${alpha})`;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+          y += s * (0.018 + rand()*0.055) / colDensity;
+        }
+      }
+    },
+
+    'Shorts': (ctx, s, p) => {
+      // Téléphone portable Bauhaus — trait géométrique, épuré, style constructiviste
+
+      // Fond dégradé sombre
+      const bg = ctx.createLinearGradient(0, 0, 0, s);
+      bg.addColorStop(0, p.bg1); bg.addColorStop(1, p.bg2);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, s, s);
+
+      // Lignes diagonales fines en arrière-plan
+      ctx.strokeStyle = `rgba(${hexRgb(p.accent)},0.06)`;
+      ctx.lineWidth = s * 0.003;
+      for (let i = -4; i < 10; i++) {
+        ctx.beginPath();
+        ctx.moveTo(s * i * 0.18, 0);
+        ctx.lineTo(s * (i * 0.18 + 1.2), s);
+        ctx.stroke();
+      }
+
+      // Corps du téléphone
+      const px = s * 0.28, py = s * 0.12;
+      const pw = s * 0.44, ph = s * 0.76;
+      const pr = s * 0.06;
+
+      // Ombre rouge décalée (style Bauhaus)
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.roundRect(px + s*0.025, py + s*0.025, pw, ph, pr);
+      ctx.fill();
+
+      // Corps blanc cassé
+      ctx.fillStyle = p.shape;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, pr);
+      ctx.fill();
+
+      // Écran noir
+      const sx = px + s*0.04, sy = py + s*0.09;
+      const sw = pw - s*0.08, sh = ph - s*0.19;
+      ctx.fillStyle = '#08080f';
+      ctx.beginPath();
+      ctx.roundRect(sx, sy, sw, sh, s*0.025);
+      ctx.fill();
+
+      // Ligne de lecture sur l'écran (waveform minimaliste)
+      ctx.strokeStyle = p.accent;
+      ctx.lineWidth = s * 0.012;
+      ctx.lineCap = 'round';
+      const bars = [0.3, 0.7, 0.45, 0.9, 0.55, 0.8, 0.35, 0.65, 0.5, 0.75, 0.4, 0.6];
+      const bw = sw / (bars.length * 1.6);
+      const centerY = sy + sh * 0.5;
+      bars.forEach((h, i) => {
+        const bx = sx + sw * 0.1 + i * (sw * 0.72 / bars.length);
+        const bh = sh * 0.32 * h;
+        ctx.beginPath();
+        ctx.moveTo(bx, centerY - bh);
+        ctx.lineTo(bx, centerY + bh);
+        ctx.stroke();
+      });
+
+      // Bouton home — cercle crème en bas
+      ctx.fillStyle = `rgba(${hexRgb(p.bg1)},0.8)`;
+      ctx.beginPath();
+      ctx.arc(px + pw/2, py + ph - s*0.045, s*0.028, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${hexRgb(p.shape)},0.4)`;
+      ctx.lineWidth = s*0.005;
+      ctx.stroke();
+
+      // Encoche caméra en haut
+      ctx.fillStyle = `rgba(${hexRgb(p.bg1)},0.6)`;
+      ctx.beginPath();
+      ctx.arc(px + pw/2, py + s*0.045, s*0.018, 0, Math.PI*2);
+      ctx.fill();
+    },
+
+  }; // fin covers
+
+  // Appel composition
+  const fn = covers[album.name];
+  if (fn) fn(ctx, s, p);
+
+  // Grain vintage
+  applyGrain(ctx, s);
+
+  // Label bas de page
+  label(ctx, s, album.name, p.accent, p.shape);
+}
+
+function hexRgb(hex) {
+  const h = hex.replace('#','');
+  const r = parseInt(h.slice(0,2),16);
+  const g = parseInt(h.slice(2,4),16);
+  const b = parseInt(h.slice(4,6),16);
+  return `${r},${g},${b}`;
+}
+
+function applyGrain(ctx, s) {
+  // Grain vintage — bruit aléatoire semi-transparent
+  const imageData = ctx.getImageData(0, 0, s, s);
+  const data = imageData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const noise = (Math.random() - 0.5) * 28;
+    data[i]   = Math.min(255, Math.max(0, data[i]   + noise));
+    data[i+1] = Math.min(255, Math.max(0, data[i+1] + noise));
+    data[i+2] = Math.min(255, Math.max(0, data[i+2] + noise));
+  }
+  ctx.putImageData(imageData, 0, 0);
+  // Vignette légère
+  const vignette = ctx.createRadialGradient(s*0.5,s*0.5,s*0.2,s*0.5,s*0.5,s*0.85);
+  vignette.addColorStop(0,'rgba(0,0,0,0)');
+  vignette.addColorStop(1,'rgba(0,0,0,0.45)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, s, s);
+}
+
+function label(ctx, s, name, accentColor, shapeColor) {
+  const barH = s*0.2;
+  const barGrad = ctx.createLinearGradient(0,s-barH,0,s);
+  barGrad.addColorStop(0,'rgba(0,0,0,0)');
+  barGrad.addColorStop(0.35,'rgba(0,0,0,0.82)');
+  barGrad.addColorStop(1,'rgba(0,0,0,0.97)');
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(0, s-barH, s, barH);
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(s*0.06, s*0.856, s*0.07, s*0.01);
+  const fs = name.length > 9 ? s*0.082 : name.length > 6 ? s*0.096 : s*0.115;
+  ctx.font = `900 ${fs}px Arial, sans-serif`;
+  ctx.fillStyle = shapeColor;
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(name, s*0.06, s*0.965);
+  ctx.font = `400 ${s*0.04}px Arial, sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.textAlign = 'right';
+  ctx.fillText('1983', s*0.94, s*0.965);
+  ctx.textAlign = 'left';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('navCatalogue').classList.toggle('active', name === 'catalogue');
+  if (name === 'catalogue') renderCatalogue();
+}
+
+// ============================================================
+// CATALOGUE
+// ============================================================
+function renderCatalogue() {
+  const grid = document.getElementById('albumsGrid');
+  if (grid.children.length > 0) return;
+
+  ALBUMS.forEach(album => {
+    const tracks = LIBRARY.filter(t => (t.albums || [t.album]).includes(album.name));
+    const card = document.createElement('div');
+    card.className = 'album-card';
+    card.onclick = () => openAlbum(album.name);
+
+    const coverWrap = document.createElement('div');
+    coverWrap.className = 'album-cover';
+    const canvas = document.createElement('canvas');
+    coverWrap.appendChild(canvas);
+    drawCover(canvas, album);
+
+    const meta = document.createElement('div');
+    meta.className = 'album-card-meta';
+
+    const countEl = document.createElement('div');
+    countEl.className = 'album-card-count';
+    countEl.textContent = tracks.length > 0 ? `${tracks.length} titre${tracks.length > 1 ? 's' : ''}` : 'à venir';
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'album-card-play';
+    playBtn.innerHTML = '&#9654;';
+    playBtn.onclick = (e) => { e.stopPropagation(); playAlbum(album.name); };
+
+    meta.appendChild(countEl);
+    if (tracks.length > 0) meta.appendChild(playBtn);
+
+    card.appendChild(coverWrap);
+    card.appendChild(meta);
+    grid.appendChild(card);
+  });
+}
+
+function playAlbum(albumName) {
+  const tracks = albumName === 'All' ? LIBRARY : LIBRARY.filter(t => (t.albums || [t.album]).includes(albumName));
+  if (tracks.length === 0) return;
+  currentResults   = tracks;
+  currentIndex     = 0;
+  currentMode      = 'album';
+  currentAlbumName = albumName;
+  loadAndPlay(tracks[0]);
+}
+
+function openAlbum(albumName) {
+  const album  = ALBUMS.find(a => a.name === albumName);
+  const tracks = albumName === 'All' ? LIBRARY : LIBRARY.filter(t => (t.albums || [t.album]).includes(albumName));
+
+  document.getElementById('albumPageName').textContent = albumName.toUpperCase();
+  document.getElementById('albumPageCount').textContent = tracks.length > 0
+    ? `${tracks.length} titre${tracks.length > 1 ? 's' : ''}`
+    : 'à venir';
+
+  const coverEl = document.getElementById('albumPageCover');
+  coverEl.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  coverEl.appendChild(canvas);
+  drawCover(canvas, album, 160);
+
+  const list = document.getElementById('albumTrackList');
+  if (tracks.length === 0) {
+    list.innerHTML = `<p style="font-size:0.7rem;letter-spacing:0.2em;color:#333;text-transform:uppercase;padding:2rem 0;">— à venir</p>`;
+  } else {
+    list.innerHTML = tracks.map((track, i) => {
+      const tagPills  = renderTagPills(track.tags, 5);
+      const globalIdx = LIBRARY.indexOf(track);
+      return `
+        <div class="track" id="album-track-${globalIdx}" onclick="playFromAlbum(${globalIdx}, '${albumName}')">
+          <div class="track-info">
+            <div class="track-name">${track.title}</div>
+            <div class="track-tags">${tagPills}</div>
+          </div>
+          <div class="track-actions">
+            <button class="btn-play" onclick="event.stopPropagation(); playFromAlbum(${globalIdx}, '${albumName}')">&#9654;</button>
+            ${track.wav_id ? `<button class="btn-dl" onclick="event.stopPropagation(); dlWav('${track.wav_id}')">&#8595; WAV</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  showPage('album');
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+let currentResults = [];
+let currentIndex   = -1;
+let isPlaying      = false;
+let currentMode    = 'search'; // 'search' | 'album'
+let currentAlbumName = '';
+
+const audio       = document.getElementById('audioPlayer');
+const searchInput = document.getElementById('searchInput');
+
+function adjustResultsMargin() {
+  const wrap = document.querySelector('.search-wrap');
+  const container = document.getElementById('results-container');
+  if (wrap && container) {
+    const h = wrap.offsetHeight;
+    container.style.marginTop = (h + 20) + 'px';
+  }
+}
+
+function doSearch(query) {
+  if (!query.trim()) return;
+  addActiveTag(query.trim().toLowerCase());
+  showPage('search');
+}
+
+// ── SYSTÈME MULTI-TAGS ──
+let activeTags = [];
+
+function addActiveTag(tag) {
+  if (activeTags.includes(tag)) return; // déjà présent
+  activeTags.push(tag);
+  renderActiveTags();
+  runSearchMulti();
+  searchInput.value = '';
+  updateClearBtn();
+}
+
+function removeActiveTag(tag) {
+  activeTags = activeTags.filter(t => t !== tag);
+  renderActiveTags();
+  if (activeTags.length === 0) {
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('noResults').classList.remove('visible');
+  } else {
+    runSearchMulti();
+  }
+}
+
+function renderActiveTags() {
+  const container = document.getElementById('active-tags');
+  const n = activeTags.length;
+
+  // Taille décroissante selon le nombre de tags
+  const sizes = ['2rem', '1.7rem', '1.4rem', '1.2rem', '1rem'];
+  const sizeIdx = Math.min(n - 1, sizes.length - 1);
+  const size = n > 0 ? sizes[sizeIdx] : '2rem';
+
+  container.innerHTML = activeTags.map(tag => `
+    <span class="active-tag" style="font-size:${size}">
+      ${tag}<span class="active-tag-remove" onclick="event.stopPropagation();removeActiveTag('${tag.replace(/'/g,"\\'")}')">×</span>
+    </span>
+  `).join('');
+
+  // Masquer le placeholder quand il y a des tags
+  searchInput.placeholder = activeTags.length > 0 ? '' : 'ÉPIQUE, CALME, TRAILER…';
+
+  adjustResultsMargin();
+}
+
+function runSearchMulti() {
+  const elResults  = document.getElementById('results');
+  const elNoResult = document.getElementById('noResults');
+
+  if (activeTags.length === 0) {
+    elResults.classList.remove('visible');
+    elNoResult.classList.remove('visible');
+    return;
+  }
+
+  currentResults = LIBRARY.filter(track => {
+    const blob = (track.title + ' ' + (track.montage || '') + ' ' + (track.tags || '')).toLowerCase();
+    const blobNoAccent = removeAccents(blob);
+    return activeTags.every(tag => {
+      const tagNoAccent = removeAccents(tag);
+      if (blob.includes(tag)) return true;
+      if (blobNoAccent.includes(tagNoAccent)) return true;
+      const syns = SYNONYMES[tag] || SYNONYMES[tagNoAccent] || [];
+      return syns.some(s => blob.includes(s) || blobNoAccent.includes(removeAccents(s)));
+    });
+  });
+
+  currentIndex = -1;
+  currentMode  = 'search';
+
+  if (currentResults.length === 0) {
+    elResults.classList.remove('visible');
+    elNoResult.classList.add('visible');
+    document.getElementById('noResultsQuery').textContent = activeTags.join(' + ');
+  } else {
+    elNoResult.classList.remove('visible');
+    renderSearchTracks();
+    elResults.classList.add('visible');
+  }
+}
+
+function clearSearch() {
+  activeTags = [];
+  searchInput.value = '';
+  document.getElementById('active-tags').innerHTML = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('noResults').classList.remove('visible');
+  adjustResultsMargin();
+  searchInput.focus();
+}
+
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && searchInput.value.trim()) {
+    addActiveTag(searchInput.value.trim().toLowerCase());
+  }
+  if (e.key === 'Backspace' && !searchInput.value && activeTags.length > 0) {
+    removeActiveTag(activeTags[activeTags.length - 1]);
+  }
+});
+
+// Barre espace = play/pause (sauf si on tape dans le champ de recherche)
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && document.activeElement !== searchInput) {
+    e.preventDefault();
+    if (audio.src) togglePlay();
+  }
+});
+
+function updateClearBtn() {
+  const hasTags = activeTags.length > 0 || searchInput.value.length > 0;
+  document.getElementById('searchClear').classList.toggle('visible', hasTags);
+}
+
+searchInput.addEventListener('input', () => {
+  updateClearBtn();
+});
+
+searchInput.addEventListener('keyup', updateClearBtn);
+const SYNONYMES = {
+  // Émotions FR→EN et inversement
+  'romantique':   ['romantic', 'romance', 'amour', 'love', 'sensuel', 'tendre', 'doux'],
+  'romantic':     ['romantique', 'romance', 'amour', 'sensuel'],
+  'tristesse':    ['sad', 'mélancolique', 'melancholic', 'nostalgique', 'nostalgic', 'émouvant', 'émotionnel', 'poignant'],
+  'triste':       ['sad', 'mélancolique', 'nostalgique', 'émouvant', 'poignant'],
+  'sad':          ['triste', 'tristesse', 'mélancolique', 'nostalgique', 'poignant'],
+  'joie':         ['happy', 'joyeux', 'positif', 'positive', 'heureux', 'festif', 'dansant'],
+  'joyeux':       ['happy', 'joie', 'positif', 'festif', 'dansant'],
+  'happy':        ['joyeux', 'joie', 'heureux', 'positif', 'festif'],
+  'peur':         ['horror', 'horreur', 'suspense', 'thriller', 'angoisse', 'tension', 'sombre'],
+  'angoisse':     ['suspense', 'thriller', 'horror', 'horreur', 'tension', 'dark', 'sombre'],
+  'colère':       ['energetic', 'énergique', 'riot', 'puissant', 'massive', 'lourd'],
+  'espoir':       ['hopeful', 'hope', 'optimiste', 'positif', 'héroïque'],
+
+  // Usages montage
+  'générique':    ['generique', 'adieu generique', 'tv', 'série', 'ouverture', 'titre'],
+  'ouverture':    ['opening', 'générique', 'début', 'intro', 'image noire départ', 'black screen'],
+  'fin':          ['ending', 'générique fin', 'épilogue', 'epilogue', 'conclusion'],
+  'climax':       ['explosion', 'crescendo', 'build up', 'montée', 'paroxysme', 'point culminant'],
+  'intro':        ['introduction', 'ouverture', 'début', 'image noire départ'],
+  'épilogue':     ['epilogue', 'générique fin', 'fin', 'ending', 'conclusion'],
+
+  // Actions / mouvement
+  'course':       ['running', 'chase', 'poursuite', 'sprint', 'cavalcade', 'riding'],
+  'poursuite':    ['chase', 'course', 'running', 'riding', 'cavalcade'],
+  'combat':       ['battle', 'fight', 'guerre', 'war', 'énergique', 'puissant', 'epic'],
+  'guerre':       ['war', 'battle', 'combat', 'fight', 'bataillon', 'bataille', 'epic', 'héroïque'],
+  'sport':        ['energetic', 'énergique', 'dynamique', 'up tempo', 'running', 'course', 'accélération'],
+  'danse':        ['dancing', 'dansant', 'festif', 'club', 'groove', 'dance'],
+  'voyage':       ['travel', 'voyage', 'world', 'découverte', 'aventure', 'adventure'],
+  'nature':       ['world', 'acoustic', 'calme', 'ambient', 'planant', 'éthéré', 'onirique'],
+  'espace':       ['space', 'spatial', 'cosmique', 'cosmic', 'interstellar', 'sci-fi', 'scifi'],
+  'ville':        ['urban', 'city', 'électronique', 'electro', 'hip hop'],
+
+  // Ambiance
+  'mystère':      ['dark', 'sombre', 'mystérieux', 'weird', 'hypnotique', 'suspense', 'étrange'],
+  'mystérieux':   ['mystery', 'dark', 'sombre', 'weird', 'hypnotique', 'étrange'],
+  'mélancolique': ['melancholic', 'nostalgique', 'nostalgic', 'triste', 'sad', 'émouvant', 'poignant'],
+  'nostalgique':  ['nostalgic', 'mélancolique', 'souvenir', 'retro', 'vintage'],
+  'épique':       ['epic', 'heroic', 'héroïque', 'cinematic'],
+  'epic':         ['épique', 'héroïque', 'heroic'],
+  'héroïque':     ['heroic', 'épique', 'epic', 'triumph'],
+  'sombre':       ['dark', 'noir', 'weird', 'suspense', 'horreur', 'horror', 'thriller'],
+  'lumineux':     ['bright', 'calme', 'doux', 'éthéré', 'magique', 'hope', 'espoir'],
+  'tendu':        ['suspense', 'tension', 'thriller', 'angoisse', 'sombre', 'dark'],
+  'relaxant':     ['calme', 'calm', 'ambient', 'planant', 'doux', 'éthéré', 'slow motion'],
+  'énergique':    ['energetic', 'dynamique', 'up tempo', 'puissant', 'percutant'],
+  'energetic':    ['énergique', 'dynamique', 'puissant'],
+  'doux':         ['calme', 'calm', 'soft', 'ambient', 'éthéré', 'gracieux', 'gentle'],
+
+  // Technique montage
+  'ralenti':      ['slow motion', 'slow motion pictures', 'gracieux', 'gracious'],
+  'accélération': ['speed up', 'up tempo', 'fast', 'rapide', 'dynamique'],
+  'fondu':        ['dissolve', 'fondu enchaîné', 'transition', 'atmospheric transition'],
+  'travelling':   ['tracking shot', 'plan large', 'wide shot', 'mouvement caméra'],
+  'coupe':        ['cut sec', 'hard cut', 'jump cut', 'cut sec sur le beat'],
+
+  // Genres
+  'orchestre':    ['orchestra', 'strings', 'cordes', 'cinématique', 'movie score'],
+  'classique':    ['classical', 'orchestra', 'neo classical', 'strings ensemble', 'cordes'],
+  'jazz':         ['jazz', 'swing', 'blues'],
+  'électro':      ['electronic', 'electro', 'électronique', 'synth', 'house', 'techno'],
+  'world':        ['world', 'ethnic', 'folk', 'ethnique', 'latino', 'afro'],
+  'pop':          ['pop', 'electro-pop', 'indie pop', 'alternative pop'],
+  'rap':          ['hip hop', 'urban', 'rap', 'rnb', 'r&b'],
+  'cinéma':       ['movie score', 'bande originale', 'film', 'cinématique', 'trailer'],
+  'film':         ['movie score', 'bande originale', 'cinématique', 'trailer', 'drama'],
+  'movie score':  ['bande originale', 'cinématique', 'film'],
+  'bande originale': ['movie score', 'cinématique', 'film'],
+  'pub':          ['up tempo', 'positif', 'énergique', 'dynamique', 'corporate'],
+  'documentaire': ['world', 'ambient', 'calme', 'cinématique', 'bande originale'],
+};
+
+// Étendre une requête avec ses synonymes
+function expandQuery(query) {
+  const words = query.toLowerCase().trim().split(/\s+/);
+  const expanded = new Set(words);
+  words.forEach(w => {
+    if (SYNONYMES[w]) SYNONYMES[w].forEach(s => expanded.add(s));
+  });
+  return Array.from(expanded);
+}
+
+// Normaliser les accents pour la recherche
+function removeAccents(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+
+function renderTagPills(tags, limit) {
+  return tags.split(',').slice(0, limit).map(t => {
+    const tag = t.trim();
+    return `<span class="tag-pill-inline" onclick="event.stopPropagation(); doSearch('${tag.replace(/'/g, "\\'")}')">${tag}</span>`;
+  }).join('');
+}
+
+function renderSearchTracks() {
+  const list  = document.getElementById('trackList');
+  const count = document.getElementById('resultsCount');
+  const n     = currentResults.length;
+  count.textContent = n + ' titre' + (n > 1 ? 's' : '');
+
+  list.innerHTML = currentResults.map((track, i) => {
+    const tagPills = renderTagPills(track.tags, 6);
+    const active   = (i === currentIndex);
+    const playIcon = (active && isPlaying) ? '&#9646;&#9646;' : '&#9654;';
+    return `
+      <div class="track ${active ? 'active' : ''}" onclick="playTrack(${i})">
+        <div class="track-info">
+          <div class="track-name">${track.title}</div>
+          <div class="track-tags">${tagPills}</div>
+        </div>
+        <div class="track-actions">
+          <button class="btn-play" onclick="event.stopPropagation(); playTrack(${i})">${playIcon}</button>
+          ${track.wav_id ? `<button class="btn-dl" onclick="event.stopPropagation(); dlWav('${track.wav_id}')">&#8595; WAV</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// PLAYER
+// ============================================================
+function playTrack(index) {
+  const track = currentResults[index];
+  if (!track) return;
+  if (index === currentIndex && currentMode === 'search' && audio.src.endsWith(track.mp3)) {
+    togglePlay(); return;
+  }
+  currentIndex = index;
+  currentMode  = 'search';
+  loadAndPlay(track);
+}
+
+function playFromAlbum(globalIdx, albumName) {
+  const track = LIBRARY[globalIdx];
+  if (!track) return;
+  const albumTracks = albumName === 'All' ? LIBRARY : LIBRARY.filter(t => (t.albums || [t.album]).includes(albumName));
+  currentResults   = albumTracks;
+  currentIndex     = albumTracks.indexOf(track);
+  currentMode      = 'album';
+  currentAlbumName = albumName;
+  loadAndPlay(track);
+}
+
+let isLoadingAudio = false;
+
+function loadAndPlay(track) {
+  if (!track || !track.mp3) return;
+  if (isLoadingAudio) return;
+  isLoadingAudio = true;
+
+  audio.pause();
+  audio.src = track.mp3;
+  audio.load();
+
+  document.getElementById('playerTitle').textContent = track.title || '—';
+  document.getElementById('playerAlbum').textContent = track.album || '';
+  document.getElementById('player-bar').classList.add('visible');
+  initSeek();
+
+  const dlBtn = document.getElementById('dlWavBtn');
+  if (dlBtn) {
+    dlBtn.href          = track.wav_id ? 'https://drive.google.com/uc?export=download&id=' + track.wav_id : '#';
+    dlBtn.style.display = track.wav_id ? '' : 'none';
+  }
+
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise.then(() => {
+      isPlaying = true;
+      isLoadingAudio = false;
+      updatePlayBtn(true);
+      if (currentMode === 'search') renderSearchTracks();
+    }).catch(err => {
+      isLoadingAudio = false;
+      console.warn('Lecture impossible :', err);
+    });
+  } else {
+    isLoadingAudio = false;
+  }
+}
+
+function togglePlay() {
+  if (!audio.src || isLoadingAudio) return;
+  if (audio.paused) {
+    audio.play().then(() => { isPlaying = true; updatePlayBtn(true); if (currentMode === 'search') renderSearchTracks(); }).catch(e => console.warn(e));
+  } else {
+    audio.pause(); isPlaying = false;
+    updatePlayBtn(false);
+    if (currentMode === 'search') renderSearchTracks();
+  }
+}
+
+function updatePlayBtn(playing) {
+  document.getElementById('playPauseBtn').innerHTML = playing ? '&#9646;&#9646;' : '&#9654;';
+}
+
+function prevTrack() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    loadAndPlay(currentResults[currentIndex]);
+  }
+}
+
+function nextTrack() {
+  if (currentIndex < currentResults.length - 1) {
+    currentIndex++;
+    loadAndPlay(currentResults[currentIndex]);
+  }
+}
+
+function dlWav(id) {
+  const a = document.createElement('a');
+  a.href = 'https://drive.google.com/uc?export=download&id=' + id;
+  a.target = '_blank';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ── SEEK — clic + drag ──
+let isSeeking = false;
+
+function getSeekRatio(e) {
+  const bar = document.getElementById('progressBar');
+  const rect = bar.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+}
+
+function applySeek(ratio) {
+  if (!audio.duration) return;
+  audio.currentTime = ratio * audio.duration;
+  document.getElementById('progressFill').style.width = (ratio * 100) + '%';
+}
+
+function initSeek() {
+  const bar = document.getElementById('progressBar');
+  if (!bar || bar._seekInit) return;
+  bar._seekInit = true;
+  bar.addEventListener('mousedown', e => { isSeeking = true; applySeek(getSeekRatio(e)); });
+  bar.addEventListener('touchstart', e => { isSeeking = true; applySeek(getSeekRatio(e)); }, { passive: true });
+}
+
+document.addEventListener('mousemove', e => { if (isSeeking) applySeek(getSeekRatio(e)); });
+document.addEventListener('touchmove', e => { if (isSeeking) applySeek(getSeekRatio(e)); }, { passive: true });
+document.addEventListener('mouseup',  () => { isSeeking = false; });
+document.addEventListener('touchend', () => { isSeeking = false; });
+
+function fmtTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  return Math.floor(s / 60) + ':' + Math.floor(s % 60).toString().padStart(2, '0');
+}
+
+audio.addEventListener('timeupdate', () => {
+  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('currentTime').textContent  = fmtTime(audio.currentTime);
+  document.getElementById('totalTime').textContent    = fmtTime(audio.duration);
+});
+
+audio.addEventListener('ended', () => {
+  isPlaying = false;
+  updatePlayBtn(false);
+  nextTrack();
+});
+
+audio.addEventListener('error', () => {
+  isPlaying = false;
+  updatePlayBtn(false);
+});
+
+function clearSearch() {
+  searchInput.value = '';
+  document.getElementById('searchClear').classList.remove('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('noResults').classList.remove('visible');
+  searchInput.focus();
+}
+
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') runSearch(searchInput.value);
+});
+
+function updateClearBtn() {
+  document.getElementById('searchClear').classList.toggle('visible', searchInput.value.length > 0);
+}
+
+searchInput.addEventListener('input', () => {
+  updateClearBtn();
+  if (!searchInput.value.trim()) {
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('noResults').classList.remove('visible');
+  }
+});
+
+searchInput.addEventListener('keyup', updateClearBtn);
+</script>
+</body>
+</html>
